@@ -13,6 +13,13 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  route:
+    # Shared routing: idle SERVER2025 runners first, GitHub-hosted otherwise.
+    uses: TechSavageWorks/.github/.github/workflows/pick-runners.yml@main
+    with:
+      jobs: windows-portable
+      use-server: ${{ vars.USE_SERVER2025 }}
+    secrets: inherit
   source-layout:
     runs-on: ubuntu-latest
     steps:
@@ -74,7 +81,8 @@ jobs:
           flutter build web --release --dart-define=APP_VERSION=0.1.0-dev.18
 
   windows-portable:
-    runs-on: ${{ vars.USE_SERVER2025 == 'true' && (!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","Windows","server2025"]') || 'windows-latest' }}
+    needs: route
+    runs-on: ${{ fromJSON(needs.route.outputs.runners)['windows-portable'] }}
     defaults:
       run:
         shell: pwsh
