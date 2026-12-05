@@ -6,7 +6,7 @@ Current release state: no GitHub Releases published. Verified compiled Windows d
 
 ## Update discovery
 
-- Source: public GitHub REST API, `TechSavage1989/budgetism` releases. No bank or finance data is transmitted.
+- Source: public GitHub REST API, `TechSavage1989/budgetism` releases. No bank or finance data is transmitted. From dev.28, release pages and download URLs are accepted from `TechSavage1989/budgetism` or `TechSavageWorks/budgetism` only, so updates keep working when GitHub redirects the feed after the repository moves to the TechSavageWorks organization.
 - Startup: asynchronous check; does not block app initialization.
 - Active: five-minute polling, no duplicate in-flight requests.
 - Focus return: check after at least two minutes since previous check.

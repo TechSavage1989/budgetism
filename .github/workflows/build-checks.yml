@@ -156,7 +156,7 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
-          flutter build web --release --dart-define=APP_VERSION=0.1.0-dev.27
+          flutter build web --release --dart-define=APP_VERSION=0.1.0-dev.28
 
   windows-portable:
     runs-on: windows-latest
@@ -350,13 +350,13 @@ jobs:
           if-no-files-found: error
       - name: Build Flutter Windows app
         working-directory: ${{ env.BUDGETISM_SOURCE }}/apps/client
-        run: flutter build windows --release --dart-define=APP_VERSION=0.1.0-dev.27
+        run: flutter build windows --release --dart-define=APP_VERSION=0.1.0-dev.28
       - name: Package portable app with stable filename
         working-directory: ${{ env.BUDGETISM_SOURCE }}
-        run: ./scripts/package_windows.ps1 -Version '0.1.0-dev.27'
+        run: ./scripts/package_windows.ps1 -Version '0.1.0-dev.28'
       - name: Verify portable package and native dependencies
         working-directory: ${{ env.BUDGETISM_SOURCE }}
-        run: python scripts/verify_windows_package.py build/packages/Budgetism-Windows-x64.zip --version 0.1.0-dev.27 --checksums build/packages/checksums.sha256 --self-test
+        run: python scripts/verify_windows_package.py build/packages/Budgetism-Windows-x64.zip --version 0.1.0-dev.28 --checksums build/packages/checksums.sha256 --self-test
       - name: Test genuine next-launch client update and rollback
         timeout-minutes: 25
         working-directory: ${{ env.BUDGETISM_SOURCE }}

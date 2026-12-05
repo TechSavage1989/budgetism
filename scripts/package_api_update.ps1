@@ -4,7 +4,7 @@ param(
     [Parameter(Mandatory=$true)][string]$DotnetPath,
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$SourceCommit,
-    [ValidatePattern('^0\.1\.0-dev\.[0-9]+$')][string]$Version = '0.1.0-dev.27'
+    [ValidatePattern('^0\.1\.0-dev\.[0-9]+$')][string]$Version = '0.1.0-dev.28'
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest

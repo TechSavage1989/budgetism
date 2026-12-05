@@ -72,4 +72,68 @@ void main() {
     expect(result.latest!.hasVerifiedArchive,false);
     feed.dispose();
   });
+  group('Repository move to the TechSavageWorks organization', () {
+    Map<String, Object> release(String pageOwner, String assetOwner) => {
+      'tag_name': 'v0.2.0', 'draft': false, 'prerelease': true,
+      'html_url': 'https://github.com/$pageOwner/budgetism/releases/tag/v0.2.0',
+      'assets': [{'name': 'Budgetism-Windows-x64.zip',
+        'browser_download_url': 'https://github.com/$assetOwner/budgetism/releases/download/v0.2.0/Budgetism-Windows-x64.zip',
+        'digest': 'sha256:${'b' * 64}'}],
+    };
+    Future<ReleaseCheckResult> check(Map<String, Object> body) async {
+      final prefs = await SharedPreferences.getInstance();
+      final feed = ReleaseFeed(prefs: prefs,
+        client: MockClient((_) async => http.Response(jsonEncode([body]), 200)));
+      final result = await feed.check();
+      feed.dispose();
+      return result;
+    }
+
+    test('feed URL keeps the original owner so GitHub redirects it after the move', () {
+      expect(budgetismRepository, 'TechSavage1989/budgetism');
+      expect(budgetismTrustedOwners, ['TechSavage1989', 'TechSavageWorks']);
+    });
+    test('original-owner release is still accepted with its verified archive', () async {
+      final result = await check(release('TechSavage1989', 'TechSavage1989'));
+      expect(result.status, ReleaseCheckStatus.updateAvailable);
+      expect(result.latest!.hasVerifiedArchive, isTrue);
+      expect(result.latest!.archiveUrl, startsWith('https://github.com/TechSavage1989/'));
+    });
+    test('TechSavageWorks release reported after the move is accepted', () async {
+      final result = await check(release('TechSavageWorks', 'TechSavageWorks'));
+      expect(result.status, ReleaseCheckStatus.updateAvailable);
+      expect(result.latest!.hasVerifiedArchive, isTrue);
+      expect(result.latest!.sha256, 'b' * 64);
+      expect(result.latest!.archiveUrl,
+        'https://github.com/TechSavageWorks/budgetism/releases/download/v0.2.0/Budgetism-Windows-x64.zip');
+    });
+    test('a different owner is still refused for the release page', () async {
+      final result = await check(release('evil', 'evil'));
+      expect(result.status, ReleaseCheckStatus.noReleases);
+      expect(result.latest, isNull);
+    });
+    test('a different owner is still refused for the download asset', () async {
+      final result = await check(release('TechSavageWorks', 'evil'));
+      expect(result.status, ReleaseCheckStatus.updateAvailable);
+      expect(result.latest!.archiveUrl, isNull);
+      expect(result.latest!.hasVerifiedArchive, isFalse);
+    });
+    test('owner and repository prefixes stay exact', () {
+      expect(isTrustedReleaseUrl('https://github.com/TechSavageWorks/budgetism/releases/tag/v1.0.0', 'tag'), isTrue);
+      expect(isTrustedReleaseUrl('https://github.com/TechSavage1989/budgetism/releases/download/v1/x.zip', 'download'), isTrue);
+      for (final bad in [
+        'https://github.com/evil/budgetism/releases/tag/v1.0.0',
+        'https://github.com/TechSavageWorksEvil/budgetism/releases/tag/v1.0.0',
+        'https://github.com/TechSavageWorks/budgetism-evil/releases/tag/v1.0.0',
+        'https://github.com/techsavageworks/budgetism/releases/tag/v1.0.0',
+        'http://github.com/TechSavageWorks/budgetism/releases/tag/v1.0.0',
+        'https://github.com.evil.example/TechSavageWorks/budgetism/releases/tag/v1.0.0',
+        'https://github.com/TechSavageWorks/budgetism/releases/download/v1.0.0/x.zip',
+      ]) {
+        expect(isTrustedReleaseUrl(bad, 'tag'), isFalse, reason: bad);
+      }
+      expect(isTrustedReleaseDownloadPath('/TechSavageWorks/budgetism/releases/download/v1/x.zip'), isTrue);
+      expect(isTrustedReleaseDownloadPath('/evil/budgetism/releases/download/v1/x.zip'), isFalse);
+    });
+  });
 }
