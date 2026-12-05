@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -86,11 +87,16 @@ Future<String> downloadVerifiedRelease(ReleaseInfo release,
   }
 }
 
-bool _allowed(Uri url, {required bool firstHop}) {
+bool _allowed(Uri url, {required bool firstHop}) => isAllowedReleaseDownloadUri(url, firstHop: firstHop);
+
+/// First hop: a github.com release-asset path for a trusted owner (the original
+/// TechSavage1989 account or the TechSavageWorks organization after the move).
+/// Later hops: GitHub's release-asset redirect hosts only. Always HTTPS on 443.
+@visibleForTesting
+bool isAllowedReleaseDownloadUri(Uri url, {required bool firstHop}) {
   if (url.scheme != 'https' || url.userInfo.isNotEmpty || (url.hasPort && url.port != 443)) return false;
   if (firstHop) {
-    return url.host == 'github.com' &&
-        url.path.startsWith('/TechSavage1989/budgetism/releases/download/');
+    return url.host == 'github.com' && isTrustedReleaseDownloadPath(url.path);
   }
   return url.host == 'github.com' ||
       url.host == 'release-assets.githubusercontent.com' ||

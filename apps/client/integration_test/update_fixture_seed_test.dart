@@ -39,7 +39,7 @@ void main() {
       final version = env['BUDGETISM_TEST_UPDATE_VERSION'];
       final digest = env['BUDGETISM_TEST_UPDATE_SHA'];
       expect(archive, isNotNull);
-      expect(version, matches(r'^0\.1\.0-dev\.28$'));
+      expect(version, matches(r'^0\.1\.0-dev\.29$'));
       expect(digest, matches(r'^[a-f0-9]{64}$'));
       expect(output, isNotNull);
       final support = await getApplicationSupportDirectory();

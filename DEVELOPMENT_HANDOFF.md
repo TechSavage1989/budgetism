@@ -2,6 +2,8 @@
 
 ## Current checkpoint
 
+- **Org-move bridge:** dev.28 on branch `claude/org-move-bridge` (based on the dev.27 branch) accepts release pages and Windows downloads from both `TechSavage1989/budgetism` and `TechSavageWorks/budgetism`, keeps the feed URL and app identity on TechSavage1989, and bumps client/API to 0.1.0-dev.28. Publish it before the repository transfer so installed copies keep updating; see [dev.28 notes](docs/releases/0.1.0-dev.28.md) and AGENTS.md rule 46.
+
 - **Current engineering candidate:** dev.27 coordinated desktop/backend update paths on `development/coordinated-updates-dev27`, continuing dev.26. Read [candidate safety contract](docs/COORDINATED_UPDATES_DEV27.md). Runtime/upgrade verification is pending; no installation or publication is claimed.
 
 - **Verified delivered client:** dev.26, application `b8d21ed69fd1cc137461919ae3b2e0c3d8a37020`, branch `development/report-controls-dev26`. [Full provenance](docs/DEV26_VALIDATION.md). User acceptance remains unconfirmed; later update-engineering work does not replace this verified package.

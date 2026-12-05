@@ -3,7 +3,24 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 const budgetismRepository = 'TechSavage1989/budgetism';
-const budgetismVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.1.0-dev.27');
+const budgetismVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.1.0-dev.28');
+
+/// GitHub owners whose release pages and assets are trusted. The repository is
+/// moving from the TechSavage1989 account to the TechSavageWorks organization.
+/// The feed URL above keeps the original owner (GitHub redirects it after the
+/// move), but release pages and download URLs then report the new owner, so
+/// both are accepted. Any other owner is still refused.
+const budgetismTrustedOwners = ['TechSavage1989', 'TechSavageWorks'];
+const _repositoryName = 'budgetism';
+
+/// True when [url] begins with the `https://github.com/<owner>/budgetism/releases/<section>/`
+/// prefix for one of [budgetismTrustedOwners]. Matching is exact, as before.
+bool isTrustedReleaseUrl(String url, String section) => budgetismTrustedOwners.any(
+    (owner) => url.startsWith('https://github.com/$owner/$_repositoryName/releases/$section/'));
+
+/// True when [path] is a release-asset download path for a trusted owner.
+bool isTrustedReleaseDownloadPath(String path) => budgetismTrustedOwners.any(
+    (owner) => path.startsWith('/$owner/$_repositoryName/releases/download/'));
 const _releasesApi = 'https://api.github.com/repos/$budgetismRepository/releases?per_page=10';
 const _windowsArchive = 'Budgetism-Windows-x64.zip';
 
@@ -149,7 +166,7 @@ class ReleaseFeed {
   ReleaseInfo? _parseRelease(Map source) {
     final tag = source['tag_name']?.toString() ?? '';
     final page = source['html_url']?.toString() ?? '';
-    if (source['draft'] == true || !page.startsWith('https://github.com/$budgetismRepository/releases/tag/') ||
+    if (source['draft'] == true || !isTrustedReleaseUrl(page, 'tag') ||
         !_validVersion(tag)) {
       return null;
     }
@@ -161,7 +178,7 @@ class ReleaseFeed {
         if (raw['name'] != _windowsArchive) continue;
         final candidate = raw['browser_download_url']?.toString() ?? '';
         final digest = raw['digest']?.toString() ?? '';
-        if (candidate.startsWith('https://github.com/$budgetismRepository/releases/download/') &&
+        if (isTrustedReleaseUrl(candidate, 'download') &&
             Uri.tryParse(candidate)?.host == 'github.com') {
           url = candidate;
           if (RegExp(r'^sha256:[a-fA-F0-9]{64}$').hasMatch(digest)) sha = digest.substring(7).toLowerCase();

@@ -92,7 +92,8 @@ single-flight with caching/ETags, cooldowns and throttling; failures do not mean
 Downloading is explicit when a verified eligible release exists. **Install and
 restart is disabled** pending full previous-release-to-new-release native testing.
 Do not assume timer logic or helper unit tests prove installation/rollback/relaunch.
-See the [update release gate](docs/UPDATES.md).
+From dev.28 the checker keeps working after the repository moves to the
+TechSavageWorks organization. See the [update release gate](docs/UPDATES.md).
 
 Stable names are **Budgetism.exe** and **Budgetism-Windows-x64.zip**. Data and
 settings are per-user, not beside the executable. The Windows local workspace is

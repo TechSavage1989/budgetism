@@ -30,13 +30,13 @@ function Stop-Owned([string]$Folder) {
 }
 function Seed([string]$Archive) {
   $env:BUDGETISM_TEST_UPDATE_ARCHIVE=$Archive
-  $env:BUDGETISM_TEST_UPDATE_VERSION='0.1.0-dev.28'
+  $env:BUDGETISM_TEST_UPDATE_VERSION='0.1.0-dev.29'
   $env:BUDGETISM_TEST_UPDATE_SHA=(Get-FileHash $Archive -Algorithm SHA256).Hash.ToLowerInvariant()
   $env:BUDGETISM_TEST_UPDATE_SUPPORT_FILE=Join-Path $root 'support.txt'
   Push-Location (Join-Path $ProjectRoot 'apps/client')
-  try { & flutter test integration_test/update_fixture_seed_test.dart -d windows --dart-define=APP_VERSION=0.1.0-dev.27 | Out-Host; if ($LASTEXITCODE -ne 0) { throw 'Native fixture seed failed.' } } finally { Pop-Location }
+  try { & flutter test integration_test/update_fixture_seed_test.dart -d windows --dart-define=APP_VERSION=0.1.0-dev.28 | Out-Host; if ($LASTEXITCODE -ne 0) { throw 'Native fixture seed failed.' } } finally { Pop-Location }
   $script:supportPath=(Get-Content $env:BUDGETISM_TEST_UPDATE_SUPPORT_FILE -Raw).Trim()
-  $script:ownedIdentities.Add('0.1.0-dev.28-'+$env:BUDGETISM_TEST_UPDATE_SHA)
+  $script:ownedIdentities.Add('0.1.0-dev.29-'+$env:BUDGETISM_TEST_UPDATE_SHA)
   return $script:supportPath
 }
 function Install-Case([string]$Name,[string]$Archive,[string]$LaunchName='Budgetism.exe',[bool]$BlockOther=$false,[bool]$ExpectSuccess=$true) {
@@ -60,15 +60,15 @@ function Install-Case([string]$Name,[string]$Archive,[string]$LaunchName='Budget
     if($ExpectSuccess){
       Assert ($receipt.status -eq 'installed') 'Expected genuine application update success.'
       $ready=Get-Content (Join-Path $attempt 'ready.json') -Raw|ConvertFrom-Json
-      Assert ($ready.version -eq '0.1.0-dev.28') 'New application did not acknowledge fixture version.'
-      Assert ((Get-Content (Join-Path $target 'app-release.json') -Raw|ConvertFrom-Json).version -eq '0.1.0-dev.28') 'Installed marker mismatch.'
+      Assert ($ready.version -eq '0.1.0-dev.29') 'New application did not acknowledge fixture version.'
+      Assert ((Get-Content (Join-Path $target 'app-release.json') -Raw|ConvertFrom-Json).version -eq '0.1.0-dev.29') 'Installed marker mismatch.'
       $backup=Join-Path $case '.Budgetism.previous'
       Assert ((Get-FileHash (Join-Path $backup $LaunchName) -Algorithm SHA256).Hash -eq $oldHash) 'Persistent rollback copy differs from original.'
       Assert ((Get-Process -Id $ready.pid -ErrorAction SilentlyContinue) -ne $null) 'New application is not running.'
       $launch.Refresh();Assert $launch.HasExited 'Startup bootstrap did not exit before installation.'
     } else {
       Assert ($receipt.status -in @('failed','rolledBack')) 'Negative fixture was incorrectly installed.'
-      if(-not $BlockOther){Assert ($receipt.status -eq 'rolledBack') 'Rollback readiness was not verified.';$restored=Get-Content (Join-Path $attempt 'ready.json') -Raw|ConvertFrom-Json;Assert ($restored.version -eq '0.1.0-dev.27') 'Rollback version mismatch.';Assert ((Get-Process -Id $restored.pid -ErrorAction SilentlyContinue) -ne $null) 'Restored app is not running.'}
+      if(-not $BlockOther){Assert ($receipt.status -eq 'rolledBack') 'Rollback readiness was not verified.';$restored=Get-Content (Join-Path $attempt 'ready.json') -Raw|ConvertFrom-Json;Assert ($restored.version -eq '0.1.0-dev.28') 'Rollback version mismatch.';Assert ((Get-Process -Id $restored.pid -ErrorAction SilentlyContinue) -ne $null) 'Restored app is not running.'}
       Assert ((Get-FileHash $exe -Algorithm SHA256).Hash -eq $oldHash) 'Old application was not preserved/restored.'
       if($BlockOther){$blocker.Refresh();Assert (-not $blocker.HasExited) 'Existing session was interrupted.';Assert (-not(Test-Path (Join-Path $attempt 'admitted.json'))) 'Another-instance refusal happened too late.'}
     }
@@ -97,10 +97,10 @@ try {
   New-Item (Join-Path $fixture 'build/tools') -ItemType Directory -Force|Out-Null
   Copy-Item (Join-Path $ProjectRoot 'build/tools/Budgetism-Updater.exe') (Join-Path $fixture 'build/tools/Budgetism-Updater.exe')
   Push-Location (Join-Path $fixture 'apps/client')
-  try { & flutter pub get;if($LASTEXITCODE -ne 0){throw 'Fixture dependencies failed.'}; & flutter build windows --release --build-name=0.1.0-dev.28 --build-number=28 --dart-define=APP_VERSION=0.1.0-dev.28;if($LASTEXITCODE -ne 0){throw 'Genuine future fixture build failed.'} } finally {Pop-Location}
-  & (Join-Path $ProjectRoot 'scripts/package_windows.ps1') -ProjectRoot $fixture -Version '0.1.0-dev.28'
+  try { & flutter pub get;if($LASTEXITCODE -ne 0){throw 'Fixture dependencies failed.'}; & flutter build windows --release --build-name=0.1.0-dev.29 --build-number=29 --dart-define=APP_VERSION=0.1.0-dev.29;if($LASTEXITCODE -ne 0){throw 'Genuine future fixture build failed.'} } finally {Pop-Location}
+  & (Join-Path $ProjectRoot 'scripts/package_windows.ps1') -ProjectRoot $fixture -Version '0.1.0-dev.29'
   $future=Join-Path $fixture 'build/packages/Budgetism-Windows-x64.zip'
-  & python (Join-Path $ProjectRoot 'scripts/verify_windows_package.py') $future --version 0.1.0-dev.28
+  & python (Join-Path $ProjectRoot 'scripts/verify_windows_package.py') $future --version 0.1.0-dev.29
   if($LASTEXITCODE -ne 0){throw 'Future package verification failed.'}
   Install-Case 'genuine-startup-success' $future
   Install-Case 'stable-custom-name' $future 'MyBudget.exe'
@@ -108,7 +108,7 @@ try {
   # Valid archive/hash/manifest, but actual executable reports the OLD version:
   # a visible window cannot satisfy the new-app version/nonce handshake.
   $wrong=Join-Path $root 'wrong-version';[IO.Compression.ZipFile]::ExtractToDirectory($PackageArchive,$wrong)
-  $marker=Join-Path $wrong 'Budgetism/app-release.json';$m=Get-Content $marker -Raw|ConvertFrom-Json;$m.version='0.1.0-dev.28';[IO.File]::WriteAllText($marker,($m|ConvertTo-Json),[Text.UTF8Encoding]::new($false))
+  $marker=Join-Path $wrong 'Budgetism/app-release.json';$m=Get-Content $marker -Raw|ConvertFrom-Json;$m.version='0.1.0-dev.29';[IO.File]::WriteAllText($marker,($m|ConvertTo-Json),[Text.UTF8Encoding]::new($false))
   $bad=Join-Path $root 'wrong-version.zip';[IO.Compression.ZipFile]::CreateFromDirectory($wrong,$bad)
   Install-Case 'wrong-running-version-rollback' $bad 'Budgetism.exe' $false $false
   # Corrupt content must fail before installation or launching a package executable.
@@ -118,7 +118,7 @@ try {
   # process exit code, not PowerShell's potentially stale LASTEXITCODE.
   $verifyInfo=[Diagnostics.ProcessStartInfo]::new((Join-Path $ProjectRoot 'build/tools/Budgetism-Updater.exe'))
   $verifyInfo.UseShellExecute=$false; $verifyInfo.RedirectStandardError=$true
-  foreach($argument in @('--archive',$corrupt,'--sha256',$digest,'--version','0.1.0-dev.28','--verify-only','--require-update-protocol','1','--require-client-api-contract','1')) { $verifyInfo.ArgumentList.Add($argument) }
+  foreach($argument in @('--archive',$corrupt,'--sha256',$digest,'--version','0.1.0-dev.29','--verify-only','--require-update-protocol','1','--require-client-api-contract','1')) { $verifyInfo.ArgumentList.Add($argument) }
   $verification=[Diagnostics.Process]::Start($verifyInfo)
   try {
     $errorText=$verification.StandardError.ReadToEndAsync()
@@ -127,7 +127,7 @@ try {
   } finally { $verification.Dispose() }
   $results.Add([ordered]@{case='corrupt-package-refused';status='passed'})
   Assert ((Get-FileHash $PackageArchive -Algorithm SHA256).Hash -eq $originalHash) 'Final deliverable archive was changed by fixture tests.'
-  [ordered]@{scope='Native fixture dev27 to dev28; not a shipped dev26 bootstrap';results=$results;finalArchiveUnchanged=$true}|ConvertTo-Json -Depth 8|Set-Content (Join-Path $evidence 'summary.json') -Encoding utf8
+  [ordered]@{scope='Native fixture dev28 to dev29; not a shipped dev26 bootstrap';results=$results;finalArchiveUnchanged=$true}|ConvertTo-Json -Depth 8|Set-Content (Join-Path $evidence 'summary.json') -Encoding utf8
 } finally {
   # Never tear down a fixture installation while its admitted helper might swap.
   # On a stuck helper, fail and retain evidence instead of forcing a late apply.
@@ -154,7 +154,7 @@ try {
     }
     $env:BUDGETISM_TEST_UPDATE_CLEANUP='1'
     Push-Location (Join-Path $ProjectRoot 'apps/client')
-    try { & flutter test integration_test/update_fixture_seed_test.dart -d windows --dart-define=APP_VERSION=0.1.0-dev.27 | Out-Host; if($LASTEXITCODE -ne 0){throw 'Could not restore fixture update preference.'} } finally {Pop-Location}
+    try { & flutter test integration_test/update_fixture_seed_test.dart -d windows --dart-define=APP_VERSION=0.1.0-dev.28 | Out-Host; if($LASTEXITCODE -ne 0){throw 'Could not restore fixture update preference.'} } finally {Pop-Location}
   }
   Get-ChildItem Env:BUDGETISM_TEST_UPDATE_* | Remove-Item
   Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
