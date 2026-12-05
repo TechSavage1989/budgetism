@@ -13,7 +13,7 @@ const budgetismVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.
 const budgetismTrustedOwners = ['TechSavage1989', 'TechSavageWorks'];
 const _repositoryName = 'budgetism';
 
-/// True when [url] begins with the https://github.com/<owner>/budgetism/releases/<section>/
+/// True when [url] begins with the `https://github.com/<owner>/budgetism/releases/<section>/`
 /// prefix for one of [budgetismTrustedOwners]. Matching is exact, as before.
 bool isTrustedReleaseUrl(String url, String section) => budgetismTrustedOwners.any(
     (owner) => url.startsWith('https://github.com/$owner/$_repositoryName/releases/$section/'));
